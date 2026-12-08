@@ -1,22 +1,10 @@
 import pandas as pd
 import matplotlib.pyplot as mb
 
-# Menu data
-item = {
-    "ItemID": [1, 2, 3, 4, 5, 6, 7, 8, 9],
-    "ItemName": [
-        "Chicken Naan", "Chicken Kabab", "Paneer and butter roti ", "Veg Platter",
-        "Ice Cream", "Sweet Lassi", "Gulab Jamoon", "chicken Biryani", "Veg Pulav"
-    ],
-    "Price": [200, 150, 180, 150, 100, 80, 120, 220, 120],
-    "Available": ["yes", "yes", "yes", "no", "yes", "no", "yes", "yes", "yes"],
-    "Category": ["main", "main", "main", "starter", "dessert", "dessert", "dessert", "main", "starter"],
-    "OrdersLastMonth": [24, 25, 30, 20, 40, 33, 28, 19, 22],
-    'review_list':[[5],[5],[4],[4],[3],[5],[4],[4],[5]]
-}
-
-# Create DataFrame
-a = pd.DataFrame(item)
+# Load menu and reviews from the CSV files
+a = pd.read_csv('menu.csv')
+reviews = pd.read_csv('review.csv')
+a['review_list'] = a['ItemID'].apply(lambda i: reviews[reviews['ItemID'] == i]['Review'].tolist())
 
 # Main loop
 while True:
@@ -33,9 +21,9 @@ while True:
     print('-' * 30)
 
     try:
-        choice = int(input("Enter your choice (1-5): "))
+        choice = int(input("Enter your choice (1-6): "))
     except ValueError:
-        print("Invalid input. Please enter a number between 1 and 5.")
+        print("Invalid input. Please enter a number between 1 and 6.")
         continue
 
     if choice == 1:
@@ -70,6 +58,7 @@ while True:
             row = a[a['ItemID'] == item_id].iloc[0]
             if row['Available'].lower() == 'yes':
                print(f"You ordered: {row['ItemName']} x{qty} - ₹{row['Price']} each")
+
                total_bill += row['Price'] * qty
             else:
                print(f"Sorry, {row['ItemName']} is currently not available.")
@@ -92,6 +81,7 @@ while True:
         if category not in ['main', 'starter', 'dessert']:
             print("Invalid category. Please choose from main, starter, or dessert.")
             continue
+            
 
         try:
             orders = int(input('Enter number of orders: '))
@@ -106,8 +96,10 @@ while True:
         'Price': item_price,
         'Available': 'yes',
         'Category': category,
-        'OrdersLastMonth': orders
+        'OrdersLastMonth': orders,
+        'review_list': []
         }
+        a.drop(columns=['review_list', 'AvgRating'], errors='ignore').to_csv('menu.csv', index=False)
         print(f"Item '{name}' added successfully!")
 
     
@@ -128,6 +120,7 @@ while True:
         if Item_id in a['ItemID'].values:
             idx = a[a['ItemID'] == Item_id].index[0]
             a.at[idx, 'review_list'].append(review)
+            pd.DataFrame({'ItemID': [Item_id], 'Review': [review]}).to_csv('review.csv', mode='a', header=False, index=False)
             print("Thank you for your feedback!")
         else:
             print("ItemID not found.")
@@ -138,7 +131,7 @@ while True:
     
 
     elif choice == 5:
-        print("Thank you for visiting K-IIT THE DHABA!")
+        print("Thank you for visiting Let's Eat!")
         break
 
     elif choice == 6:
